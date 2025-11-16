@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Management</title>
+    <script>
+        async function addEmployee() {
+            const formData = new URLSearchParams();
+            formData.append('name', document.getElementById('name').value);
+            formData.append('designation', document.getElementById('designation').value);
+            formData.append('salary', document.getElementById('salary').value);
+            formData.append('department', document.getElementById('department').value);
+            formData.append('experience', document.getElementById('experience').value);
+
+            const res = await fetch('/addEmployee', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: formData.toString()
+            });
+
+            alert("Employee Added successfully");
+            await fetchEmployees();
+        }
+
+        async function fetchEmployees() {
+            const res = await fetch('/listEmployees');
+            const employees = await res.json();
+
+            const table = document.getElementById('empTable');
+            table.innerHTML = '<tr><th>ID</th><th>Name</th><th>Designation</th><th>Salary</th><th>Dept</th><th>Exp</th></tr>';
+
+            employees.forEach(e => {
+                const row = `<tr>
+                    <td>${e.id}</td>
+                    <td>${e.name}</td>
+                    <td>${e.designation}</td>
+                    <td>${e.salary}</td>
+                    <td>${e.department}</td>
+                    <td>${e.experience}</td>
+                </tr>`;
+                table.innerHTML += row;
+            });
+        }
+
+        window.onload = fetchEmployees;
+    </script>
+</head>
+<body>
+<h1>Employee Management</h1>
+<div>
+    <input id="name" placeholder="Name"/>
+    <input id="designation" placeholder="Designation"/>
+    <input id="salary" placeholder="Salary"/>
+    <input id="department" placeholder="Department"/>
+    <input id="experience" placeholder="Experience"/>
+    <button onclick="addEmployee()">Add Employee</button>
+</div>
+<br>
+<table id="empTable" border="1"></table>
+</body>
+</html>
